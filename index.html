@@ -378,7 +378,7 @@
                         <p class="text-sm sm:text-base font-semibold text-slate-800 mb-1">Sincerely,</p>
                         
                         <div class="min-h-[40px] flex items-center justify-start my-1 text-left">
-                            <!-- Drawn Signature Display (Trimmed, Left-Justified, Reduced by 25%) -->
+                            <!-- Drawn Signature Display -->
                             <img v-if="sigMode === 'draw' && signatureDataUrl" :src="signatureDataUrl" class="max-h-[26px] w-auto object-contain text-left justify-start" alt="Signature">
                             
                             <!-- Typed Signature Display -->
@@ -636,7 +636,6 @@
                 }
             },
             mounted() {
-                // Ensure signature canvas initializes cleanly on load
                 this.$nextTick(() => {
                     setTimeout(() => {
                         this.initSignaturePad();
@@ -657,7 +656,7 @@
                     let sum = 0;
                     for (let i = 0; i < 9; i++) {
                         let digit = parseInt(digits.charAt(i), 10);
-                        if (i % 2 === 1) { // Positions 2, 4, 6, 8 (0-indexed 1, 3, 5, 7)
+                        if (i % 2 === 1) { // Positions 2, 4, 6, 8
                             digit *= 2;
                             if (digit > 9) digit -= 9;
                         }
@@ -971,55 +970,91 @@
 
                     this.isGenerating = true;
 
+                    // Detect iOS / Mobile Safari to adjust canvas memory limits & download method
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+                    let iosWindow = null;
+                    if (isIOS) {
+                        iosWindow = window.open('', '_blank');
+                        if (iosWindow) {
+                            iosWindow.document.write('<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:50px 20px;font-size:16px;color:#333;line-height:1.5;"><strong>Preparing your CDB Request Letter...</strong><br><br>Please wait a moment while your signed PDF is being generated.</div>');
+                        }
+                    }
+
+                    const docEl = document.getElementById('pdfLetterDocument');
+                    if (!docEl) {
+                        this.isGenerating = false;
+                        if (iosWindow && !iosWindow.closed) iosWindow.close();
+                        return;
+                    }
+
+                    // Save original element styles and window scroll positions
+                    const originalStyle = docEl.getAttribute('style') || '';
+                    const originalClassName = docEl.className;
+                    const savedScrollY = window.scrollY;
+                    const savedScrollX = window.scrollX;
+
                     try {
+                        // Scroll to top so html2canvas renders without scroll offset artifacts
+                        window.scrollTo(0, 0);
+
+                        // Temporarily enforce standard Letter proportions (720px width)
+                        // guarantees line-wrapping and document height are identical on ALL devices
+                        docEl.style.width = '720px';
+                        docEl.style.maxWidth = '720px';
+                        docEl.style.minWidth = '720px';
+                        docEl.style.padding = '24px 28px';
+                        docEl.style.fontSize = '13.5px';
+                        docEl.style.lineHeight = '1.45';
+                        docEl.style.boxSizing = 'border-box';
+                        docEl.style.backgroundColor = '#ffffff';
+
+                        // Allow DOM to repaint with standardized dimensions
+                        await new Promise(resolve => setTimeout(resolve, 100));
+
                         const childFileName = this.form.childName.trim() || 'Child';
-                        const element = document.getElementById('pdfLetterDocument');
-
-                        // Detect iOS / Mobile Safari to adjust canvas memory limits & download method
-                        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-                                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-                        // On iOS Safari, capping canvas scale at 2 prevents Safari canvas memory allocation crash
-                        const scaleValue = isIOS ? 2 : 3;
+                        const scaleValue = isIOS ? 2 : 2.5;
 
                         const options = {
-                            margin:       [0.25, 0.35, 0.25, 0.35],
+                            margin:       [0.25, 0.3, 0.25, 0.3],
                             filename:     `CDB Request - ${childFileName}.pdf`,
-                            image:        { type: 'png', quality: 0.98 },
-                            html2canvas:  { scale: scaleValue, useCORS: true, letterRendering: true, scrollX: 0, scrollY: 0 },
+                            image:        { type: 'jpeg', quality: 0.98 },
+                            html2canvas:  { 
+                                scale: scaleValue, 
+                                useCORS: true, 
+                                letterRendering: true, 
+                                scrollX: 0, 
+                                scrollY: 0,
+                                windowWidth: 1024
+                            },
                             jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' },
-                            pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+                            pagebreak:    { mode: ['avoid-all'] }
                         };
 
                         if (isIOS) {
-                            // Open new tab immediately in direct response to user touch gesture
-                            const iosWindow = window.open('', '_blank');
-                            if (iosWindow) {
-                                iosWindow.document.write('<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:50px 20px;font-size:16px;color:#333;line-height:1.5;"><strong>Preparing your CDB Request Letter...</strong><br><br>Please wait a moment while your signed PDF is being generated.</div>');
-                            }
+                            const worker = html2pdf().set(options).from(docEl);
+                            const pdf = await worker.toPdf().get('pdf');
+                            const pdfBlob = pdf.output('blob');
+                            const blobUrl = URL.createObjectURL(pdfBlob);
 
-                            try {
-                                const worker = html2pdf().set(options).from(element);
-                                const pdf = await worker.toPdf().get('pdf');
-                                const pdfBlob = pdf.output('blob');
-                                const blobUrl = URL.createObjectURL(pdfBlob);
-
-                                if (iosWindow && !iosWindow.closed) {
-                                    iosWindow.location.href = blobUrl;
-                                } else {
-                                    window.location.href = blobUrl;
-                                }
-                            } catch (err) {
-                                if (iosWindow && !iosWindow.closed) iosWindow.close();
-                                throw err;
+                            if (iosWindow && !iosWindow.closed) {
+                                iosWindow.location.href = blobUrl;
+                            } else {
+                                window.location.href = blobUrl;
                             }
                         } else {
-                            await html2pdf().set(options).from(element).save();
+                            await html2pdf().set(options).from(docEl).save();
                         }
                     } catch (e) {
                         console.error('PDF Generation Error:', e);
+                        if (iosWindow && !iosWindow.closed) iosWindow.close();
                         this.pdfErrorMessage = 'Could not generate PDF on this browser. Please check your details and try again.';
                     } finally {
+                        // Restore original responsive styles & scroll position
+                        docEl.setAttribute('style', originalStyle);
+                        docEl.className = originalClassName;
+                        window.scrollTo(savedScrollX, savedScrollY);
                         this.isGenerating = false;
                     }
                 },
@@ -1027,22 +1062,23 @@
                     this.showReminderModal = true;
                 },
                 downloadIcsFile() {
-                    const target = new Date();
-                    target.setDate(target.getDate() + 56);
-                    const year = target.getFullYear();
-                    const month = String(target.getMonth() + 1).padStart(2, '0');
-                    const day = String(target.getDate()).padStart(2, '0');
-                    const dateStr = `${year}${month}${day}`;
+                    const today = new Date();
+                    const followUp = new Date();
+                    followUp.setDate(today.getDate() + 56);
+                    
+                    const formatDate = (date) => {
+                        return date.toISOString().replace(/-|:|\.\d+/g, '');
+                    };
 
                     const icsContent = [
                         'BEGIN:VCALENDAR',
                         'VERSION:2.0',
-                        'PRODID:-//CDB Request Generator//EN',
+                        'PRODID:-//Slinn Tax//CDB Request Follow-up//EN',
                         'BEGIN:VEVENT',
-                        `DTSTART:${dateStr}T090000Z`,
-                        `DTEND:${dateStr}T100000Z`,
-                        'SUMMARY:Follow up with CRA regarding Child Disability Benefit (CDB)',
-                        'DESCRIPTION:Check CRA My Account or call CRA at 1-800-387-1193 if CDB retroactive calculation is not reflected.',
+                        `DTSTART:${formatDate(followUp)}`,
+                        `DTEND:${formatDate(followUp)}`,
+                        'SUMMARY:Follow up with CRA regarding CDB Retroactive Request',
+                        'DESCRIPTION:Check CRA My Account or call CRA Benefits at 1-800-387-1193 regarding retroactive Child Disability Benefit payment status.',
                         'END:VEVENT',
                         'END:VCALENDAR'
                     ].join('\r\n');
@@ -1050,7 +1086,7 @@
                     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
                     const link = document.createElement('a');
                     link.href = window.URL.createObjectURL(blob);
-                    link.setAttribute('download', 'CRA_CDB_FollowUp_Reminder.ics');
+                    link.setAttribute('download', 'CRA_CDB_Follow_Up_Reminder.ics');
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
