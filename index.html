@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Child Disability Benefit (CDB)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SignaturePad -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #8C6A3C;
+            --primary-hover: #72542E;
+            --primary-light: #F9F6F0;
+            --border: #E5DFD5;
+            --text-dark: #2C2621;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .signature-font {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Letter preview styled paper */
+        .letter-paper {
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1C7BD;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8C6A3C;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+    <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+
+        <!-- Header & Main Title -->
+        <header class="text-center mb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Child Disability Benefit (CDB)
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto mt-1 font-medium">
+                Generate a formal request letter for retroactive payment adjustment, sign electronically, and export a ready-to-submit request letter.
+            </p>
+
+            <div class="mt-3.5">
+                <a 
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSc7v_Z3GikHGHZny0M-eMtp7QUQkv-R2Q8Ba7Km3icEYgo4CQ/viewform" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-amber-800/90 hover:bg-amber-900 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all shadow-sm hover:shadow duration-200">
+                    <i class="fa-solid fa-clipboard-check text-amber-300"></i>
+                    <span>Have Your Taxes Professionally Reviewed for Maximum DTC Refunds</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-80"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center mb-6">
+            <nav class="inline-flex p-1.5 bg-white/80 backdrop-blur border border-[var(--border)] rounded-2xl shadow-sm gap-1 max-w-full overflow-x-auto">
+                <button 
+                    @click="activeTab = 'generator'" 
+                    :class="activeTab === 'generator' ? 'bg-[var(--primary)] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>CDB Request Letter Generator</span>
+                </button>
+                <button 
+                    @click="activeTab = 'cra'" 
+                    :class="activeTab === 'cra' ? 'bg-[var(--primary)] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>How to Submit to CRA</span>
+                </button>
+                <button 
+                    @click="activeTab = 'after'" 
+                    :class="activeTab === 'after' ? 'bg-[var(--primary)] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>After Upload</span>
+                </button>
+                <button 
+                    @click="activeTab = 'guide'" 
+                    :class="activeTab === 'guide' ? 'bg-[var(--primary)] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Child Disability Benefit Guide</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- TAB 1: GENERATOR & PREVIEW -->
+        <div v-show="activeTab === 'generator'" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Side: Form Controls -->
+            <div class="lg:col-span-6 space-y-5 bg-white p-5 sm:p-6 rounded-2xl border border-[var(--border)] shadow-sm">
+                
+                <div class="border-b border-slate-100 pb-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-[var(--primary)]"></i>
+                            Request Information
+                        </h2>
+                        <button @click="resetForm" class="text-xs text-slate-500 hover:text-red-600 flex items-center gap-1 font-medium transition">
+                            <i class="fa-solid fa-rotate-right"></i> Clear Form
+                        </button>
+                    </div>
+                    <!-- Privacy Notice -->
+                    <div class="mt-3 p-3 bg-emerald-50/80 border border-emerald-200/70 rounded-xl flex items-start gap-2.5 text-xs text-emerald-900 leading-relaxed">
+                        <i class="fa-solid fa-shield-halved text-emerald-600 text-sm mt-0.5 shrink-0"></i>
+                        <div>
+                            <strong class="font-semibold text-emerald-950">Your Privacy is Protected:</strong> Your personal information is never collected, tracked, or stored. Everything is processed securely directly within your browser.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caregiver Details Section -->
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold text-[var(--primary)] uppercase tracking-wider border-b border-slate-100 pb-1">
+                        Primary Caregiver Details
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Full Legal Name <span class="text-red-500">*</span></label>
+                            <input type="text" v-model="form.caregiverName" @input="onCaregiverNameInput" placeholder="e.g. Jane Doe" class="w-full rounded-xl border p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.caregiverName ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                            <p v-if="errors.caregiverName" class="text-xs text-red-600 mt-1">{{ errors.caregiverName }}</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Social Insurance Number (SIN) <span class="text-red-500">*</span></label>
+                            <input type="text" v-model="form.caregiverSin" @input="onCaregiverSinInput" @blur="validateCaregiverSin" placeholder="123 456 789" class="w-full rounded-xl border p-2.5 text-sm font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.caregiverSin ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                            <p v-if="errors.caregiverSin" class="text-xs text-red-600 mt-1">{{ errors.caregiverSin }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Address Controls -->
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Street Address <span class="text-red-500">*</span></label>
+                                <input id="streetAddressInput" type="text" v-model="form.street" placeholder="e.g. 123 Main Street" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Apt / Unit # (Optional)</label>
+                                <input type="text" v-model="form.apt" placeholder="e.g. Apt 4B" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">City <span class="text-red-500">*</span></label>
+                                <input type="text" v-model="form.city" @input="onCityInput" placeholder="e.g. Toronto" class="w-full rounded-xl border p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.city ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                                <p v-if="errors.city" class="text-xs text-red-600 mt-1">{{ errors.city }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Province / Territory <span class="text-red-500">*</span></label>
+                                <select v-model="form.province" class="w-full rounded-xl border p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition bg-white" :class="errors.province ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                                    <option value="" disabled selected>Select...</option>
+                                    <option value="AB">AB - Alberta</option>
+                                    <option value="BC">BC - British Columbia</option>
+                                    <option value="MB">MB - Manitoba</option>
+                                    <option value="NB">NB - New Brunswick</option>
+                                    <option value="NL">NL - Newfoundland and Labrador</option>
+                                    <option value="NS">NS - Nova Scotia</option>
+                                    <option value="NT">NT - Northwest Territories</option>
+                                    <option value="NU">NU - Nunavut</option>
+                                    <option value="ON">ON - Ontario</option>
+                                    <option value="PE">PE - Prince Edward Island</option>
+                                    <option value="QC">QC - Quebec</option>
+                                    <option value="SK">SK - Saskatchewan</option>
+                                    <option value="YT">YT - Yukon</option>
+                                </select>
+                                <p v-if="errors.province" class="text-xs text-red-600 mt-1">{{ errors.province }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Postal Code <span class="text-red-500">*</span></label>
+                                <input type="text" v-model="form.postalCode" @input="onPostalCodeInput" @blur="validatePostalCode" placeholder="e.g. M5V 2T6" class="w-full rounded-xl border p-2.5 text-sm font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.postalCode ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                                <p v-if="errors.postalCode" class="text-xs text-red-600 mt-1">{{ errors.postalCode }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approved Child Details Section -->
+                <div class="space-y-4 pt-2">
+                    <h3 class="text-xs font-bold text-[var(--primary)] uppercase tracking-wider border-b border-slate-100 pb-1">
+                        Approved Child Details
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                        <div class="flex flex-col">
+                            <div class="flex items-end justify-between mb-1.5 h-7">
+                                <label class="block text-xs font-bold text-slate-700">Child's Full Name <span class="text-red-500">*</span></label>
+                            </div>
+                            <input type="text" v-model="form.childName" @input="onChildNameInput" placeholder="e.g. Alex Doe" class="w-full rounded-xl border p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.childName ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                            <p v-if="errors.childName" class="text-xs text-red-600 mt-1">{{ errors.childName }}</p>
+                        </div>
+
+                        <div class="flex flex-col">
+                            <div class="flex items-end justify-between mb-1.5 h-7">
+                                <label class="block text-xs font-bold text-slate-700">Child's SIN</label>
+                                <span class="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">Required if child is 18+</span>
+                            </div>
+                            <input type="text" v-model="form.childSin" @input="validateChildSin" @blur="normalizeChildSin" placeholder="000 000 000 or N/A" class="w-full rounded-xl border p-2.5 text-sm font-mono font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.childSin ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                            <p v-if="errors.childSin" class="text-xs text-red-600 mt-1">{{ errors.childSin }}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Approved DTC Period / Years <span class="text-red-500">*</span></label>
+                        <input type="text" v-model="form.dtcPeriod" @input="validateDtcPeriod" @blur="validateDtcPeriod" placeholder="e.g. 2018 - 2026 or 2020 - Indefinite" class="w-full rounded-xl border p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition" :class="errors.dtcPeriod ? 'border-red-500 bg-red-50/50' : 'border-slate-200'">
+                        <p v-if="errors.dtcPeriod" class="text-xs text-red-600 mt-1">{{ errors.dtcPeriod }}</p>
+                    </div>
+                </div>
+
+                <!-- Signature Section -->
+                <div class="space-y-3 pt-2">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+                        <h3 class="text-xs font-bold text-[var(--primary)] uppercase tracking-wider">
+                            Digital Signature
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <button @click="setSignatureMode('draw')" :class="sigMode === 'draw' ? 'bg-[var(--primary)] text-white' : 'bg-slate-100 text-slate-700'" class="px-2.5 py-1 text-xs font-bold rounded-lg transition">Draw</button>
+                            <button @click="setSignatureMode('type')" :class="sigMode === 'type' ? 'bg-[var(--primary)] text-white' : 'bg-slate-100 text-slate-700'" class="px-2.5 py-1 text-xs font-bold rounded-lg transition">Type</button>
+                        </div>
+                    </div>
+
+                    <!-- Draw Pad -->
+                    <div v-show="sigMode === 'draw'" class="space-y-2">
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative overflow-hidden">
+                            <canvas id="signatureCanvas" class="w-full h-32 touch-none cursor-crosshair"></canvas>
+                            <div class="absolute bottom-2 right-2 flex gap-1">
+                                <button @click="clearSignature" class="px-2 py-1 text-[11px] font-bold bg-white text-slate-600 rounded border border-slate-200 hover:bg-slate-100 transition shadow-sm">
+                                    <i class="fa-solid fa-eraser"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-medium text-center">Use your mouse or finger to draw your signature inside the box.</p>
+                    </div>
+
+                    <!-- Type Mode -->
+                    <div v-show="sigMode === 'type'" class="space-y-2">
+                        <input type="text" v-model="typedSignature" placeholder="Type your full legal name" class="w-full rounded-xl border border-slate-200 p-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--primary)]/30">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center min-h-[50px] flex items-center justify-center">
+                            <span class="signature-font text-2xl text-slate-900">{{ typedSignature || 'Your Signature Preview' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2">
+                    <button 
+                        @click="generatePDF" 
+                        :disabled="isGenerating"
+                        class="w-full py-3.5 px-4 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm disabled:opacity-50">
+                        <i v-if="!isGenerating" class="fa-solid fa-file-pdf text-lg"></i>
+                        <i v-else class="fa-solid fa-spinner fa-spin text-lg"></i>
+                        <span>{{ isGenerating ? 'Generating Official PDF...' : 'Download Signed PDF Letter' }}</span>
+                    </button>
+                    <p v-if="pdfErrorMessage" class="text-xs text-red-600 font-semibold mt-2 text-center bg-red-50 p-2 rounded-lg border border-red-200">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> {{ pdfErrorMessage }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Live Preview -->
+            <div class="lg:col-span-6 sticky top-6">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye text-[var(--primary)]"></i> Live Preview
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-400">8.5" x 11" Standard Page</span>
+                </div>
+
+                <!-- Document Paper Canvas -->
+                <div id="pdfLetterDocument" class="letter-paper rounded-2xl p-5 sm:p-6 text-slate-900 text-sm sm:text-base leading-relaxed relative overflow-hidden bg-white" style="page-break-inside: avoid;">
+                    
+                    <!-- Top Header Lines -->
+                    <div class="space-y-1 mb-3 text-sm sm:text-base font-medium text-slate-800">
+                        <div class="flex items-baseline"><span class="w-16 font-bold text-[var(--primary)] shrink-0">Date:</span><span class="text-slate-900">{{ formattedDate }}</span></div>
+                        <div class="flex items-baseline"><span class="w-16 font-bold text-[var(--primary)] shrink-0">To:</span><span class="text-slate-900">Canada Revenue Agency</span></div>
+                        <div class="flex items-baseline"><span class="w-16 font-bold text-[var(--primary)] shrink-0">Attn:</span><span class="text-slate-900">CCB Entitlement Team</span></div>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="my-3 text-center">
+                        <h2 class="font-extrabold text-lg sm:text-xl tracking-wider text-[var(--primary)] uppercase">RETROACTIVE CDB REQUEST</h2>
+                    </div>
+
+                    <!-- Body Text -->
+                    <div class="space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-900 font-normal mb-3.5">
+                        <p>Dear Sir or Madam,</p>
+
+                        <p>
+                            I, <strong class="font-bold text-slate-900">{{ form.caregiverName || '[Caregiver Full Name]' }}</strong>, formally request a retroactive calculation for the Child Disability Benefit for my child, <strong class="font-bold text-slate-900">{{ form.childName || '[Child Full Name]' }}</strong>, who has been approved for the Disability Tax Credit. Please calculate and issue payment for the maximum allowable period.
+                        </p>
+
+                        <p>
+                            I confirm that I have been the primary caregiver for <strong class="font-bold text-slate-900">{{ form.childName || '[Child Full Name]' }}</strong> for all or a portion of the Disability Tax Credit approval period, and that the information provided below is accurate to the best of my knowledge.
+                        </p>
+                    </div>
+
+                    <!-- Details Table -->
+                    <div class="border border-[#E5DFD5] rounded-lg overflow-hidden text-sm sm:text-base mb-4 shadow-xs">
+                        <!-- Caregiver Section -->
+                        <div class="bg-[#F4EFE6] px-3.5 py-1.5 font-bold text-[#6D512B] uppercase tracking-wider text-xs sm:text-sm border-b border-[#E5DFD5] border-l-4 border-l-[var(--primary)]">
+                            CAREGIVER DETAILS
+                        </div>
+                        <div class="px-3.5 py-2 space-y-1.5 border-b border-[#E5DFD5]">
+                            <div class="grid grid-cols-12 gap-2"><span class="col-span-4 font-bold text-slate-800">Name:</span><span class="col-span-8 text-slate-900 font-medium">{{ form.caregiverName || '[Caregiver Name]' }}</span></div>
+                            <div class="grid grid-cols-12 gap-2"><span class="col-span-4 font-bold text-slate-800">SIN:</span><span class="col-span-8 text-slate-900 font-medium">{{ form.caregiverSin || '[Caregiver SIN]' }}</span></div>
+                            <div class="grid grid-cols-12 gap-2"><span class="col-span-4 font-bold text-slate-800">Address:</span><span class="col-span-8 text-slate-900 font-medium">{{ fullAddressDisplay }}</span></div>
+                        </div>
+
+                        <!-- Child Section -->
+                        <div class="bg-[#F4EFE6] px-3.5 py-1.5 font-bold text-[#6D512B] uppercase tracking-wider text-xs sm:text-sm border-b border-[#E5DFD5] border-l-4 border-l-[var(--primary)]">
+                            CHILD DETAILS
+                        </div>
+                        <div class="px-3.5 py-2 space-y-1.5">
+                            <div class="grid grid-cols-12 gap-2"><span class="col-span-4 font-bold text-slate-800">Child's Name:</span><span class="col-span-8 text-slate-900 font-medium">{{ form.childName || '[Child Name]' }}</span></div>
+                            <div class="grid grid-cols-12 gap-2"><span class="col-span-4 font-bold text-slate-800">Child's SIN:</span><span class="col-span-8 text-slate-900 font-medium">{{ form.childSin || 'N/A' }}</span></div>
+                            <div class="grid grid-cols-12 gap-2"><span class="col-span-4 font-bold text-slate-800">DTC Period:</span><span class="col-span-8 text-slate-900 font-medium">{{ form.dtcPeriod || '[DTC Period]' }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Closing & Signature -->
+                    <div class="mt-4 pt-1">
+                        <p class="text-sm sm:text-base font-semibold text-slate-800 mb-1">Sincerely,</p>
+                        
+                        <div class="min-h-[40px] flex items-center justify-start my-1 text-left">
+                            <!-- Drawn Signature Display (Trimmed, Left-Justified, Reduced by 25%) -->
+                            <img v-if="sigMode === 'draw' && signatureDataUrl" :src="signatureDataUrl" class="max-h-[26px] w-auto object-contain text-left justify-start" alt="Signature">
+                            
+                            <!-- Typed Signature Display -->
+                            <span v-else-if="sigMode === 'type' && typedSignature" class="signature-font text-2xl text-slate-900">
+                                {{ typedSignature }}
+                            </span>
+
+                            <span v-else class="text-xs text-slate-400 italic">
+                                [Digital Signature Will Appear Here]
+                            </span>
+                        </div>
+
+                        <div class="w-56 pt-1 text-sm sm:text-base text-slate-900">
+                            <div class="font-bold">{{ form.caregiverName || '[Caregiver Name]' }}</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: CRA SUBMISSION GUIDE -->
+        <div v-show="activeTab === 'cra'" class="max-w-4xl mx-auto space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[var(--border)] shadow-sm space-y-6">
+                
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-[var(--primary)]"></i>
+                        How to Submit Your Request Letter to CRA
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Follow these step-by-step instructions to upload your letter through the CRA My Account portal for fast processing.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Online via CRA My Account Portal</h3>
+                    
+                    <ol class="space-y-3 text-xs sm:text-sm text-slate-700">
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+                            <div><strong>Log in</strong> to your CRA My Account online portal.</div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+                            <div>Navigate to <strong>Submit Documents</strong> in the quick links menu.</div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                            <div>Select <strong>Canada child benefit (CCB), Canada Groceries and Essentials Benefit (CGEB)</strong> as the topic.</div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">4</span>
+                            <div>Select <strong>Send documents or forms to support my Canada child benefit (CCB) and related programs</strong>.</div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">5</span>
+                            <div>Select <strong>Additional Canada child benefit related requests</strong> and click <strong>Next</strong>.</div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">6</span>
+                            <div>
+                                Upload your saved PDF letter and the Notice of Determination if the child is now over 18 years of age. For the description, enter <strong>Retroactive CDB Request</strong>.
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Callout Box for 18+ -->
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl space-y-1.5">
+                    <h4 class="text-sm sm:text-base font-bold text-amber-900 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        Important Requirement for Applicants Approved at Age 18 or Older:
+                    </h4>
+                    <p class="text-xs sm:text-sm text-amber-800 leading-relaxed">
+                        If your child was approved for the Disability Tax Credit (DTC) when they were 18 years of age or older, please ensure you also attach a copy of their official Notice of Determination (found in the "Mail" section of their CRA My Account).
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 3: AFTER UPLOAD -->
+        <div v-show="activeTab === 'after'" class="max-w-4xl mx-auto space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[var(--border)] shadow-sm space-y-6">
+                
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-[var(--primary)]"></i>
+                        What Happens After You Upload?
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Timeline and follow-up guidance after submitting your retroactive CDB request.</p>
+                </div>
+
+                <!-- Guidance Information -->
+                <div class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <p>
+                        The CRA's current service standard to calculate the CDB retroactive benefit is <strong>8 weeks</strong>.
+                    </p>
+                    <p>
+                        If you do not see your monthly retroactive amounts calculated on your CCB statement of account in the <strong>Benefits and Credit</strong> area of your CRA portal within 8 weeks of submitting your request letter, please contact the CRA Benefits area.
+                    </p>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                        <p class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-phone text-[var(--primary)]"></i>
+                            CRA Benefits Area: 
+                            <a href="tel:18003871193" class="text-[var(--primary)] hover:underline">1-800-387-1193</a>
+                        </p>
+                        <p class="text-xs text-slate-600 leading-normal">
+                            Simply advise them that it was requested 8 weeks prior and you would like it prioritized. Once the phone call is done you should see it calculated on your account within 5 business days.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Calendar Reminder Trigger -->
+                <div class="bg-[var(--primary-light)] p-5 rounded-xl border border-[#E5DFD5] flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm">Set an 8-Week Follow-up Reminder</h4>
+                        <p class="text-xs text-slate-600 mt-0.5">Set a calendar notification for follow-up if you have not received confirmation or deposit after 8 weeks.</p>
+                    </div>
+                    <button @click="openReminderModal" class="px-4 py-2.5 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold rounded-xl text-xs transition shadow-sm whitespace-nowrap flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-plus"></i> Set Follow-up Reminder
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 4: CDB GUIDE -->
+        <div v-show="activeTab === 'guide'" class="max-w-4xl mx-auto space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[var(--border)] shadow-sm space-y-6">
+                
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-[var(--primary)]"></i>
+                        Child Disability Benefit (CDB) Overview
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Understanding eligible amounts, retroactive limits, and calculation rules.</p>
+                </div>
+
+                <!-- Calculator Promo Link Box -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1 text-center sm:text-left">
+                        <h3 class="font-bold text-amber-900 text-sm sm:text-base flex items-center gap-2 justify-center sm:justify-start">
+                            <i class="fa-solid fa-calculator text-amber-700"></i> Calculate Your Potential Benefits
+                        </h3>
+                        <p class="text-xs sm:text-sm text-amber-800">
+                            Estimate your potential retroactive payments and monthly benefits with ease using the official CDB calculator.
+                        </p>
+                    </div>
+                    <a href="https://slinntax.com/cdb-calculator" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-sm whitespace-nowrap flex items-center gap-2">
+                        <span>Open CDB Calculator</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+
+                <div class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <h3 class="font-bold text-slate-900 text-base">Key Facts About the CDB</h3>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li><strong>Nontaxable Benefit:</strong> The Child Disability Benefit is a tax-free monthly payment made to families who care for a child under age 18 with a severe and prolonged impairment.</li>
+                        <li><strong>DTC Prerequisite:</strong> The child must first be approved for the Disability Tax Credit (Form T2201).</li>
+                        <li><strong>10-Year Retroactive Limit:</strong> Under CRA rules, adjustments can be requested for up to 10 previous tax years.</li>
+                        <li><strong>Income-Tested:</strong> Amounts are calculated based on Adjusted Family Net Income (AFNI).</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Reminder Modal -->
+        <div v-if="showReminderModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl p-6 max-w-md w-full border border-slate-200 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-[var(--primary)]"></i> 8-Week CRA Follow-Up Date
+                    </h3>
+                    <button @click="showReminderModal = false" class="text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600">
+                    If you submit your documents today, your 8-week follow-up date with CRA is:
+                </p>
+
+                <div class="p-4 bg-[var(--primary-light)] border border-[#E5DFD5] rounded-xl text-center">
+                    <div class="text-xs text-[var(--primary)] font-bold uppercase tracking-wider">Target Follow-Up Date</div>
+                    <div class="text-xl font-extrabold text-slate-900 mt-1">{{ followUpDateFormatted }}</div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button @click="downloadIcsFile" class="flex-1 py-2.5 px-3 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> Download .ICS Calendar File
+                    </button>
+                    <button @click="showReminderModal = false" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    activeTab: 'generator',
+                    form: {
+                        caregiverName: '',
+                        caregiverSin: '',
+                        street: '',
+                        apt: '',
+                        city: '',
+                        province: '',
+                        postalCode: '',
+                        childName: '',
+                        childSin: '',
+                        dtcPeriod: ''
+                    },
+                    errors: {},
+                    sigMode: 'draw',
+                    signaturePad: null,
+                    signatureDataUrl: null,
+                    typedSignature: '',
+                    isGenerating: false,
+                    showReminderModal: false,
+                    postalCodeValid: false,
+                    postalCodeStatus: '',
+                    pdfErrorMessage: ''
+                };
+            },
+            computed: {
+                formattedDate() {
+                    const today = new Date();
+                    return today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                },
+                fullAddressDisplay() {
+                    const parts = [];
+                    if (this.form.street) {
+                        let streetPart = this.form.street;
+                        if (this.form.apt) streetPart += `, ${this.form.apt}`;
+                        parts.push(streetPart);
+                    }
+                    if (this.form.city) parts.push(this.form.city);
+                    if (this.form.province) parts.push(this.getAbbreviatedProvince(this.form.province));
+                    if (this.form.postalCode) parts.push(this.form.postalCode);
+                    return parts.length > 0 ? parts.join(', ') : '[Caregiver Address]';
+                },
+                followUpDateFormatted() {
+                    const target = new Date();
+                    target.setDate(target.getDate() + 56); // 8 weeks
+                    return target.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                }
+            },
+            mounted() {
+                // Ensure signature canvas initializes cleanly on load
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        this.initSignaturePad();
+                        this.initGooglePlaces();
+                    }, 50);
+                });
+            },
+            methods: {
+                toTitleCase(str) {
+                    if (!str) return '';
+                    return str.toLowerCase().replace(/(?:^|\s|-)\w/g, match => match.toUpperCase());
+                },
+                isValidSin(sin) {
+                    if (!sin) return false;
+                    const digits = sin.replace(/\D/g, '');
+                    if (digits.length !== 9) return false;
+                    
+                    let sum = 0;
+                    for (let i = 0; i < 9; i++) {
+                        let digit = parseInt(digits.charAt(i), 10);
+                        if (i % 2 === 1) { // Positions 2, 4, 6, 8 (0-indexed 1, 3, 5, 7)
+                            digit *= 2;
+                            if (digit > 9) digit -= 9;
+                        }
+                        sum += digit;
+                    }
+                    return sum % 10 === 0;
+                },
+                isNaVariant(val) {
+                    if (!val) return true;
+                    const clean = val.trim().toLowerCase().replace(/[^a-z]/g, '');
+                    return clean === 'na' || clean === 'n' || clean === 'none' || clean === 'notapplicable' || clean === 'nil';
+                },
+                getAbbreviatedProvince(prov) {
+                    if (!prov) return '';
+                    const clean = prov.trim().toLowerCase().replace(/[^a-z]/g, '');
+                    
+                    if (clean === 'on' || clean.includes('ont')) return 'ON';
+                    if (clean === 'ab' || clean.includes('alb') || clean.includes('alta')) return 'AB';
+                    if (clean === 'bc' || clean.includes('brit') || clean.includes('columb')) return 'BC';
+                    if (clean === 'qc' || clean.includes('que') || clean.includes('qub')) return 'QC';
+                    if (clean === 'sk' || clean.includes('sask')) return 'SK';
+                    if (clean === 'mb' || clean.includes('manit')) return 'MB';
+                    if (clean === 'ns' || clean.includes('nova') || clean.includes('scot')) return 'NS';
+                    if (clean === 'nb' || clean.includes('brunsw')) return 'NB';
+                    if (clean === 'nl' || clean.includes('found') || clean.includes('labra')) return 'NL';
+                    if (clean === 'pe' || clean.includes('prince') || clean.includes('edward') || clean.includes('pei')) return 'PE';
+                    if (clean === 'nt' || clean.includes('northwest') || clean.includes('nwt')) return 'NT';
+                    if (clean === 'yt' || clean.includes('yukon')) return 'YT';
+                    if (clean === 'nu' || clean.includes('nunav')) return 'NU';
+
+                    if (prov.trim().length === 2) return prov.trim().toUpperCase();
+                    return prov.trim().toUpperCase();
+                },
+                onCaregiverNameInput() {
+                    this.form.caregiverName = this.toTitleCase(this.form.caregiverName);
+                },
+                onChildNameInput() {
+                    this.form.childName = this.toTitleCase(this.form.childName);
+                },
+                onCityInput() {
+                    this.form.city = this.toTitleCase(this.form.city);
+                },
+                onProvinceInput() {
+                    if (this.form.province) {
+                        this.form.province = this.toTitleCase(this.form.province);
+                    }
+                },
+                formatSin(field) {
+                    let val = this.form[field].replace(/\D/g, '');
+                    if (val.length > 9) val = val.substring(0, 9);
+                    if (val.length > 6) {
+                        this.form[field] = `${val.substring(0, 3)} ${val.substring(3, 6)} ${val.substring(6)}`;
+                    } else if (val.length > 3) {
+                        this.form[field] = `${val.substring(0, 3)} ${val.substring(3)}`;
+                    } else {
+                        this.form[field] = val;
+                    }
+                },
+                validateCaregiverSin() {
+                    let val = this.form.caregiverSin ? this.form.caregiverSin.trim() : '';
+                    if (!val) {
+                        this.errors.caregiverSin = 'Required field';
+                        return;
+                    }
+                    this.formatSin('caregiverSin');
+                    const digits = this.form.caregiverSin.replace(/\D/g, '');
+                    if (digits.length !== 9 || !this.isValidSin(digits)) {
+                        this.errors.caregiverSin = 'Please enter a valid 9-digit SIN';
+                    } else {
+                        this.errors.caregiverSin = null;
+                    }
+                },
+                onCaregiverSinInput() {
+                    this.formatSin('caregiverSin');
+                    if (this.errors.caregiverSin) {
+                        this.validateCaregiverSin();
+                    }
+                },
+                validateChildSin() {
+                    let val = this.form.childSin ? this.form.childSin.trim() : '';
+                    if (!val || this.isNaVariant(val)) {
+                        this.errors.childSin = null;
+                        return;
+                    }
+                    this.formatSin('childSin');
+                    const digits = this.form.childSin.replace(/\D/g, '');
+                    if (digits.length !== 9 || !this.isValidSin(digits)) {
+                        this.errors.childSin = 'Please enter a valid 9-digit SIN';
+                    } else {
+                        this.errors.childSin = null;
+                    }
+                },
+                normalizeChildSin() {
+                    let val = this.form.childSin ? this.form.childSin.trim() : '';
+                    if (this.isNaVariant(val)) {
+                        if (val.length > 0) {
+                            this.form.childSin = 'N/A';
+                        }
+                        this.errors.childSin = null;
+                    } else {
+                        this.validateChildSin();
+                    }
+                },
+                onPostalCodeInput() {
+                    let val = this.form.postalCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    if (val.length > 6) val = val.substring(0, 6);
+                    if (val.length > 3) {
+                        this.form.postalCode = `${val.substring(0, 3)} ${val.substring(3)}`;
+                    } else {
+                        this.form.postalCode = val;
+                    }
+                    this.validatePostalCode();
+                },
+                validatePostalCode() {
+                    if (!this.form.postalCode) {
+                        this.postalCodeStatus = '';
+                        this.postalCodeValid = false;
+                        this.errors.postalCode = null;
+                        return;
+                    }
+                    const canadianPostalRegex = /^[A-Z]\d[A-Z] ?\d[A-Z]\d$/i;
+                    if (canadianPostalRegex.test(this.form.postalCode.trim())) {
+                        this.postalCodeValid = true;
+                        this.postalCodeStatus = '';
+                        this.errors.postalCode = null;
+                    } else {
+                        this.postalCodeValid = false;
+                        this.postalCodeStatus = '';
+                        this.errors.postalCode = 'Please enter a valid Canadian Postal Code (e.g. M5V 2T6)';
+                    }
+                },
+                validateDtcPeriod() {
+                    let val = this.form.dtcPeriod ? this.form.dtcPeriod.trim() : '';
+                    if (!val) {
+                        this.errors.dtcPeriod = 'Required field';
+                        return;
+                    }
+                    const dtcRegex = /^\d{4}\s+-\s+(\d{4}|[a-zA-Z\s]+)$/;
+                    if (!dtcRegex.test(val)) {
+                        this.errors.dtcPeriod = 'Format must be YYYY - YYYY or YYYY - Text (e.g. 2018 - 2026 or 2020 - Indefinite)';
+                    } else {
+                        this.errors.dtcPeriod = null;
+                    }
+                },
+                setSignatureMode(mode) {
+                    this.sigMode = mode;
+                    if (mode === 'draw') {
+                        this.$nextTick(() => {
+                            setTimeout(() => {
+                                this.initSignaturePad();
+                            }, 50);
+                        });
+                    }
+                },
+                initSignaturePad() {
+                    const canvas = document.getElementById('signatureCanvas');
+                    if (!canvas) return;
+
+                    const resizeCanvas = () => {
+                        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                        const rect = canvas.getBoundingClientRect();
+                        if (rect.width === 0 || rect.height === 0) return;
+
+                        canvas.width = rect.width * ratio;
+                        canvas.height = rect.height * ratio;
+                        const ctx = canvas.getContext('2d');
+                        ctx.scale(ratio, ratio);
+
+                        if (!this.signaturePad) {
+                            this.signaturePad = new SignaturePad(canvas, {
+                                backgroundColor: 'rgba(255, 255, 255, 0)',
+                                penColor: '#0F172A',
+                                minWidth: 1.5,
+                                maxWidth: 3.0
+                            });
+
+                            this.signaturePad.addEventListener("endStroke", () => {
+                                this.signatureDataUrl = this.getTrimmedSignatureDataUrl(canvas);
+                            });
+                        }
+                    };
+
+                    resizeCanvas();
+                    window.removeEventListener("resize", resizeCanvas);
+                    window.addEventListener("resize", resizeCanvas);
+                },
+                getTrimmedSignatureDataUrl(canvas) {
+                    if (!canvas) return null;
+                    const ctx = canvas.getContext('2d');
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const pixels = imgData.data;
+                    
+                    let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
+                    
+                    for (let y = 0; y < canvas.height; y++) {
+                        for (let x = 0; x < canvas.width; x++) {
+                            const alpha = pixels[(y * canvas.width + x) * 4 + 3];
+                            if (alpha > 10) {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                    }
+                    
+                    if (maxX === -1 || minX >= maxX || minY >= maxY) return null;
+                    
+                    const padding = 2;
+                    minX = Math.max(0, minX - padding);
+                    minY = Math.max(0, minY - padding);
+                    maxX = Math.min(canvas.width, maxX + padding);
+                    maxY = Math.min(canvas.height, maxY + padding);
+                    
+                    const cutWidth = maxX - minX;
+                    const cutHeight = maxY - minY;
+                    
+                    const trimmedCanvas = document.createElement('canvas');
+                    trimmedCanvas.width = cutWidth;
+                    trimmedCanvas.height = cutHeight;
+                    
+                    const trimmedCtx = trimmedCanvas.getContext('2d');
+                    trimmedCtx.drawImage(canvas, minX, minY, cutWidth, cutHeight, 0, 0, cutWidth, cutHeight);
+                    
+                    return trimmedCanvas.toDataURL('image/png');
+                },
+                clearSignature() {
+                    if (this.signaturePad) {
+                        this.signaturePad.clear();
+                        this.signatureDataUrl = null;
+                    }
+                },
+                initGooglePlaces() {
+                    const input = document.getElementById('streetAddressInput');
+                    if (!input || !window.google || !window.google.maps || !window.google.maps.places) return;
+
+                    const autocomplete = new google.maps.places.Autocomplete(input, {
+                        types: ['address'],
+                        componentRestrictions: { country: 'ca' }
+                    });
+
+                    autocomplete.addListener('place_changed', () => {
+                        const place = autocomplete.getPlace();
+                        if (!place || !place.address_components) return;
+
+                        let streetNum = '';
+                        let route = '';
+
+                        place.address_components.forEach(comp => {
+                            const types = comp.types;
+                            if (types.includes('street_number')) streetNum = comp.long_name;
+                            if (types.includes('route')) route = comp.long_name;
+                            if (types.includes('locality')) this.form.city = this.toTitleCase(comp.long_name);
+                            if (types.includes('administrative_area_level_1')) this.form.province = comp.short_name;
+                            if (types.includes('postal_code')) {
+                                this.form.postalCode = comp.long_name;
+                                this.validatePostalCode();
+                            }
+                        });
+
+                        if (streetNum && route) {
+                            this.form.street = `${streetNum} ${route}`;
+                        } else if (route) {
+                            this.form.street = route;
+                        }
+                    });
+                },
+                resetForm() {
+                    this.form = {
+                        caregiverName: '',
+                        caregiverSin: '',
+                        street: '',
+                        apt: '',
+                        city: '',
+                        province: '',
+                        postalCode: '',
+                        childName: '',
+                        childSin: '',
+                        dtcPeriod: ''
+                    };
+                    this.errors = {};
+                    this.typedSignature = '';
+                    this.clearSignature();
+                    this.postalCodeStatus = '';
+                    this.pdfErrorMessage = '';
+                },
+                async generatePDF() {
+                    this.errors = {};
+                    this.pdfErrorMessage = '';
+
+                    if (!this.form.caregiverName) this.errors.caregiverName = 'Required field';
+                    this.validateCaregiverSin();
+                    if (!this.form.city) this.errors.city = 'Required field';
+                    if (!this.form.province) this.errors.province = 'Required field';
+                    if (!this.form.childName) this.errors.childName = 'Required field';
+                    this.validateDtcPeriod();
+                    if (!this.form.postalCode || !this.postalCodeValid) this.errors.postalCode = 'Valid postal code required';
+
+                    // Validate Child SIN if entered and not N/A
+                    if (this.form.childSin && !this.isNaVariant(this.form.childSin)) {
+                        const digits = this.form.childSin.replace(/\D/g, '');
+                        if (digits.length !== 9 || !this.isValidSin(digits)) {
+                            this.errors.childSin = 'Please enter a valid 9-digit SIN';
+                        }
+                    }
+
+                    const hasErrors = Object.keys(this.errors).some(key => !!this.errors[key]);
+                    if (hasErrors) {
+                        return;
+                    }
+
+                    this.isGenerating = true;
+
+                    try {
+                        const childFileName = this.form.childName.trim() || 'Child';
+                        const element = document.getElementById('pdfLetterDocument');
+
+                        // Detect iOS / Mobile Safari to adjust canvas memory limits & download method
+                        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+                        // On iOS Safari, capping canvas scale at 2 prevents Safari canvas memory allocation crash
+                        const scaleValue = isIOS ? 2 : 3;
+
+                        const options = {
+                            margin:       [0.25, 0.35, 0.25, 0.35],
+                            filename:     `CDB Request - ${childFileName}.pdf`,
+                            image:        { type: 'png', quality: 0.98 },
+                            html2canvas:  { scale: scaleValue, useCORS: true, letterRendering: true, scrollX: 0, scrollY: 0 },
+                            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' },
+                            pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+                        };
+
+                        const worker = html2pdf().set(options).from(element);
+
+                        if (isIOS) {
+                            // On iOS Safari, construct an explicit Blob URL download
+                            const pdfBlob = await worker.output('blob');
+                            const blobUrl = URL.createObjectURL(pdfBlob);
+                            
+                            const link = document.createElement('a');
+                            link.href = blobUrl;
+                            link.download = `CDB Request - ${childFileName}.pdf`;
+                            link.target = '_blank';
+                            document.body.appendChild(link);
+                            link.click();
+
+                            setTimeout(() => {
+                                document.body.removeChild(link);
+                                URL.revokeObjectURL(blobUrl);
+                            }, 3000);
+                        } else {
+                            await worker.save();
+                        }
+                    } catch (e) {
+                        console.error('PDF Generation Error:', e);
+                        this.pdfErrorMessage = 'Could not generate PDF on this browser. Please check your details and try again.';
+                    } finally {
+                        this.isGenerating = false;
+                    }
+                },
+                openReminderModal() {
+                    this.showReminderModal = true;
+                },
+                downloadIcsFile() {
+                    const target = new Date();
+                    target.setDate(target.getDate() + 56);
+                    const year = target.getFullYear();
+                    const month = String(target.getMonth() + 1).padStart(2, '0');
+                    const day = String(target.getDate()).padStart(2, '0');
+                    const dateStr = `${year}${month}${day}`;
+
+                    const icsContent = [
+                        'BEGIN:VCALENDAR',
+                        'VERSION:2.0',
+                        'PRODID:-//CDB Request Generator//EN',
+                        'BEGIN:VEVENT',
+                        `DTSTART:${dateStr}T090000Z`,
+                        `DTEND:${dateStr}T100000Z`,
+                        'SUMMARY:Follow up with CRA regarding Child Disability Benefit (CDB)',
+                        'DESCRIPTION:Check CRA My Account or call CRA at 1-800-387-1193 if CDB retroactive calculation is not reflected.',
+                        'END:VEVENT',
+                        'END:VCALENDAR'
+                    ].join('\r\n');
+
+                    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+                    const link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.setAttribute('download', 'CRA_CDB_FollowUp_Reminder.ics');
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
